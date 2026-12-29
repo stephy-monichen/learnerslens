@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | LearnerLens{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><p class="eyebrow mb-1">OVERVIEW · {{ today|date:"d M Y" }}</p><h2 class="fw-bold mb-0">Dashboard</h2><p class="text-muted mb-0">Your class at a glance</p></div><a class="btn btn-primary mt-2" href="{% url 'mark_attendance' %}">＋ Mark attendance</a></div>
+<div class="row g-3 mb-4">
+ {% for label,value,icon in stat_items %}{% endfor %}
+ <div class="col-6 col-xl-3"><div class="stat-card"><span class="stat-label">Active students</span><div class="stat-value">{{ total }}</div><span class="stat-note">Registered students</span></div></div>
+ <div class="col-6 col-xl-3"><div class="stat-card"><span class="stat-label">Present today</span><div class="stat-value">{{ present }}</div><span class="stat-note">Marked present</span></div></div>
+ <div class="col-6 col-xl-3"><div class="stat-card"><span class="stat-label">Absent today</span><div class="stat-value">{{ absent }}</div><span class="stat-note">Marked absent</span></div></div>
+ <div class="col-6 col-xl-3"><div class="stat-card"><span class="stat-label">Overall attendance</span><div class="stat-value">{{ overall }}%</div><span class="stat-note">All recorded sessions</span></div></div>
+</div>
+<div class="row g-3">
+ <div class="col-xl-8"><div class="panel h-100"><div class="d-flex justify-content-between"><div><h5 class="fw-bold">Attendance trend</h5><p class="text-muted small">Last 7 days</p></div><span class="pill">Daily view</span></div><canvas id="attendanceChart" height="115"></canvas></div></div>
+ <div class="col-xl-4"><div class="panel h-100"><h5 class="fw-bold">Academic snapshot</h5><div class="big-number">{{ assessment_avg }}%</div><p class="text-muted">Average marks obtained (raw marks)</p><hr><a href="{% url 'progress_list' %}" class="text-decoration-none">View assessment records →</a><div class="mt-4"><a href="{% url 'reports' %}" class="btn btn-outline-primary w-100">Generate reports</a></div></div></div>
+</div>
+<div class="panel mt-3"><div class="d-flex justify-content-between align-items-center mb-3"><div><h5 class="fw-bold mb-1">Students needing attention</h5><p class="text-muted small mb-0">Support indicators based on attendance and assessment history</p></div><span class="pill">ML / risk estimate</span></div>
+{% if risk_students %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Student</th><th>Attendance</th><th>Average marks</th><th>Risk level</th></tr></thead><tbody>
+{% for item in risk_students %}<tr><td class="fw-semibold"><a href="{% url 'student_detail' item.student.pk %}" class="text-decoration-none">{{ item.student.full_name }}</a><div class="small text-muted">{{ item.student.register_number }}</div></td><td>{{ item.attendance }}%</td><td>{{ item.average }}%</td><td><span class="risk risk-{{ item.risk|lower }}">{{ item.risk }}</span></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="text-muted mb-0">No students currently flagged. Add attendance and assessment data to build a useful picture.</p>{% endif %}
+<p class="small text-muted mt-2 mb-0">Risk labels are early-warning indicators, not definitive judgments. The model uses a rule-based fallback until enough historical data is available.</p></div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>
+new Chart(document.getElementById('attendanceChart'),{type:'line',data:{labels:{{ chart_labels|safe }},datasets:[{label:'Attendance %',data:{{ chart_values|safe }},borderColor:'#536dfe',backgroundColor:'rgba(83,109,254,.12)',fill:true,tension:.35}]},options:{scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:false}}}});
+</script>{% endblock %}

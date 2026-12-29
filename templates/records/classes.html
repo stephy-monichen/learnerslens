@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Classes | LearnerLens{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <p class="eyebrow mb-1">CLASSROOM OVERVIEW</p>
+    <h2 class="fw-bold mb-1">Classes</h2>
+    <p class="text-muted mb-0">A quick look at class size, attendance, and academic progress.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'student_create' %}">＋ Add student</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-label">Classes</span><div class="stat-value">{{ class_count }}</div><span class="stat-note">Active class groups</span></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-label">Active students</span><div class="stat-value">{{ student_count }}</div><span class="stat-note">Across all classes</span></div></div>
+</div>
+
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h5 class="fw-bold mb-1">Class performance</h5><p class="small text-muted mb-0">Attendance covers {{ start|date:"d M" }}–{{ today|date:"d M Y" }}. Marks use all recorded assessments.</p></div>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'reports' %}">View reports</a>
+  </div>
+  {% if classes %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Class</th><th>Students</th><th>Attendance · 30 days</th><th>Assessment average</th><th></th></tr></thead>
+      <tbody>
+      {% for class in classes %}
+        <tr>
+          <td class="fw-semibold">{{ class.name }}</td>
+          <td>{{ class.students }}</td>
+          <td>{% if class.attendance != None %}<div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height:7px; min-width:70px"><div class="progress-bar" role="progressbar" style="width:{{ class.attendance }}%" aria-valuenow="{{ class.attendance }}" aria-valuemin="0" aria-valuemax="100"></div></div><span class="small fw-semibold">{{ class.attendance }}%</span></div>{% else %}<span class="text-muted">No records</span>{% endif %}</td>
+          <td>{% if class.average != None %}<span class="fw-semibold">{{ class.average }}%</span>{% else %}<span class="text-muted">No assessments</span>{% endif %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'student_list' %}?class_name={{ class.filter_value|urlencode }}">Students</a> <a class="btn btn-sm btn-outline-secondary" href="{% url 'progress_list' %}?class_name={{ class.filter_value|urlencode }}">Progress</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="text-center py-5"><div class="brand-mark mx-auto mb-3">LL</div><h6 class="fw-bold">No active students yet</h6><p class="text-muted mb-3">Add students to see your class overview.</p><a class="btn btn-primary" href="{% url 'student_create' %}">Add your first student</a></div>
+  {% endif %}
+</div>
+{% endblock %}

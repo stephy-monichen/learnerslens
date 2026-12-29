@@ -1,0 +1,30 @@
+databases:
+  - name: learnerlens-db
+    plan: free
+    databaseName: tracktheprogress
+    user: tracktheprogress
+
+services:
+  - type: web
+    name: learnerlens
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn learnerlens.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: learnerlens-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: BOOTSTRAP_SUPERUSER_USERNAME
+        sync: false
+      - key: BOOTSTRAP_SUPERUSER_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_SUPERUSER_EMAIL
+        sync: false
